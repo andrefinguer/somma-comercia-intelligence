@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somma Intelligence — Card de Lead</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f7; color: #1a1a2e; }
+
+  .app-header {
+    background: #1B3A6B;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .app-header .logo { color: white; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .app-header .logo span { color: #6eb3f7; }
+  .app-header .tag { background: #2E5FA3; color: #a8d4ff; font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+
+  .container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+
+  /* PATRIMÔNIO BANNER */
+  .patrimonio-banner {
+    background: linear-gradient(135deg, #1B3A6B 0%, #2E5FA3 100%);
+    border-radius: 16px;
+    padding: 28px 36px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(27,58,107,0.25);
+  }
+  .patrimonio-banner .grupo { }
+  .patrimonio-banner .grupo-label { color: #a8d4ff; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .patrimonio-banner .grupo-nome { color: white; font-size: 22px; font-weight: 700; }
+  .patrimonio-banner .stats { display: flex; gap: 40px; }
+  .patrimonio-banner .stat { text-align: center; }
+  .patrimonio-banner .stat-value { color: white; font-size: 24px; font-weight: 800; }
+  .patrimonio-banner .stat-label { color: #a8d4ff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .patrimonio-banner .badge-grupo {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  /* GRID SOCIOS */
+  .socios-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+
+  .socio-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .socio-header {
+    background: linear-gradient(135deg, #1B3A6B, #2E5FA3);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .socio-avatar {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 20px; font-weight: 700;
+    border: 2px solid rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+  .socio-header-info .nome { color: white; font-size: 16px; font-weight: 700; }
+  .socio-header-info .cpf { color: #a8d4ff; font-size: 12px; margin-top: 2px; }
+  .socio-header-info .cidade { color: #c8deff; font-size: 12px; margin-top: 2px; }
+
+  .socio-body { padding: 20px 24px; }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f2f7;
+    font-size: 13px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .info-icon.blue { background: #e8edf5; }
+  .info-icon.green { background: #e8f5ed; }
+  .info-icon.orange { background: #fff3e0; }
+  .info-label { color: #888; font-size: 11px; width: 70px; flex-shrink: 0; }
+  .info-value { color: #1a1a2e; font-weight: 500; flex: 1; }
+  .info-value.whatsapp { color: #25d366; font-weight: 600; }
+  .info-value.email { color: #2E5FA3; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge.ativo { background: #e8f5ed; color: #1a6b3a; }
+  .badge.inapto { background: #ffeaea; color: #c0392b; }
+  .badge.baixo-risco { background: #e8f5ed; color: #1a6b3a; }
+  .badge.role { background: #e8edf5; color: #1B3A6B; }
+
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+    font-weight: 700;
+    margin: 16px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #f0f2f7;
+  }
+
+  /* EMPRESAS */
+  .empresa-item {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-left: 3px solid #2E5FA3;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .empresa-item:hover { background: #e8edf5; transform: translateX(2px); }
+  .empresa-item.inapta { border-left-color: #e74c3c; }
+  .empresa-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .empresa-nome { font-size: 13px; font-weight: 700; color: #1B3A6B; }
+  .empresa-capital { font-size: 13px; font-weight: 800; color: #1B3A6B; }
+  .empresa-details { display: flex; gap: 12px; align-items: center; }
+  .empresa-cnpj { font-size: 11px; color: #888; font-family: monospace; }
+  .empresa-cnae { font-size: 11px; color: #666; }
+  .empresa-participacao { font-size: 11px; color: #2E5FA3; font-weight: 600; }
+
+  /* EMPRESAS COMPARTILHADAS */
+  .empresas-section {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-header h3 { font-size: 16px; font-weight: 700; color: #1B3A6B; }
+
+  .empresa-full-card {
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e8edf5;
+  }
+  .empresa-full-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e8edf5;
+  }
+  .empresa-full-nome { font-size: 18px; font-weight: 800; color: #1B3A6B; }
+  .empresa-full-capital { font-size: 22px; font-weight: 800; color: #1B3A6B; }
+  .empresa-full-capital span { font-size: 13px; color: #888; font-weight: 400; display: block; text-align: right; }
+
+  .empresa-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .meta-item { }
+  .meta-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .meta-value { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+
+  .socios-table { width: 100%; border-collapse: collapse; }
+  .socios-table th { background: #1B3A6B; color: white; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; text-align: left; }
+  .socios-table th:first-child { border-radius: 8px 0 0 0; }
+  .socios-table th:last-child { border-radius: 0 8px 0 0; }
+  .socios-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #f0f2f7; }
+  .socios-table tr:hover td { background: #f8f9fc; }
+  .socios-table .role-tag { background: #e8edf5; color: #1B3A6B; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+
+  /* AÇÕES */
+  .acoes { display: flex; gap: 10px; margin-top: 16px; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: #1B3A6B; color: white; }
+  .btn-primary:hover { background: #2E5FA3; }
+  .btn-secondary { background: #e8edf5; color: #1B3A6B; }
+  .btn-secondary:hover { background: #d0daf0; }
+  .btn-success { background: #e8f5ed; color: #1a6b3a; }
+  .btn-whatsapp { background: #25d366; color: white; }
+
+  .patrimonio-total {
+    background: linear-gradient(135deg, #1a6b3a, #27ae60);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+  .patrimonio-total .label { color: #a8f0c0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .patrimonio-total .value { color: white; font-size: 20px; font-weight: 800; }
+
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .score-badge.baixo { background: #e8f5ed; color: #1a6b3a; }
+  .score-badge::before { content: '●'; font-size: 8px; }
+
+  .pipeline-btn {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: #1B3A6B;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(27,58,107,0.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 100;
+  }
+
+  @media (max-width: 768px) {
+    .socios-grid { grid-template-columns: 1fr; }
+    .patrimonio-banner { flex-direction: column; gap: 16px; }
+    .empresa-meta { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo">Somma <span>Intelligence</span></div>
+  <div class="tag">🔍 Pesquisa Patrimonial</div>
+</div>
+
+<div class="container">
+
+  <!-- BANNER DO GRUPO -->
+  <div class="patrimonio-banner">
+    <div class="grupo">
+      <div class="grupo-label">Grupo Patrimonial Identificado</div>
+      <div class="grupo-nome">Grupo Castro Alves — Curitiba, PR</div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">R$ 10,7 Bi</div>
+        <div class="stat-label">Capital Social Total</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">4</div>
+        <div class="stat-label">Empresas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">2</div>
+        <div class="stat-label">Sócios</div>
+      </div>
+    </div>
+    <div class="badge-grupo">⭐ ICP1 — Ultra High Net Worth</div>
+  </div>
+
+  <!-- GRID DE SÓCIOS -->
+  <div class="socios-grid">
+
+    <!-- SÓCIO 1 -->
+    <div class="socio-card">
+      <div class="socio-header">
+        <div class="socio-avatar">JV</div>
+        <div class="socio-header-info">
+          <div class="nome">João Vitor Castro Alves</div>
+          <div class="cpf">CPF: 067.521.***-**</div>
+          <div class="cidade">📍 Curitiba, PR</div>
+        </div>
+      </div>
+      <div class="socio-body">
+
+        <div class="info-row">
+          <div class="info-icon blue">🎂</div>
+          <div class="info-label">Nascimento</div>
+          <div class="info-value">30/12/1997 · <strong>28 anos</strong></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon green">📱</div>
+          <div class="info-label">WhatsApp</div>
+          <div class="info-value whatsapp">✅ (41) 98814-6273</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon blue">✉️</div>
+          <div class="info-label">E-mail</div>
+          <div class="info-value email">j91271892@gmail.com</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon blue">🏦</div>
+          <div class="info-label">Score</div>
+          <div class="info-value"><span class="score-badge baixo">Baixíssimo Risco</span></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon blue">💼</div>
+          <div class="info-label">Papel</div>
+          <div class="info-value"><span class="badge role">Sócio</span></div>
+        </div>
+
+        <div class="section-title">Participações Societárias</div>
+
+        <div class="empresa-item">
+          <div class="empresa-header">
+            <div class="empresa-nome">J Castro Holding LTDA</div>
+            <div class="empresa-capital">R$ 10,0 Bi</div>
+          </div>
+          <div class="empresa-details">
+            <div class="empresa-cnpj">54.219.362/0001-05</div>
+            <div class="empresa-cnae">Incorporação Imobiliária</div>
+            <div class="badge ativo">● Ativa</div>
+          </div>
+        </div>
+
+        <div class="patrimonio-total">
+          <div class="label">Patrimônio Societário Total</div>
+          <div class="value">R$ 10,0 Bi</div>
+        </div>
+
+        <div class="acoes">
+          <button class="btn btn-whatsapp">💬 WhatsApp</button>
+          <button class="btn btn-primary">➕ Pipeline</button>
+          <button class="btn btn-secondary">📄 Exportar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SÓCIO 2 -->
+    <div class="socio-card">
+      <div class="socio-header">
+        <div class="socio-avatar">EA</div>
+        <div class="socio-header-info">
+          <div class="nome">Elias Alexandre Castro Alves</div>
+          <div class="cpf">CPF: 018.003.***-**</div>
+          <div class="cidade">📍 São José dos Pinhais, PR</div>
+        </div>
+      </div>
+      <div class="socio-body">
+
+        <div class="info-row">
+          <div class="info-icon blue">🎂</div>
+          <div class="info-label">Nascimento</div>
+          <div class="info-value">22/07/1976 · <strong>49 anos</strong></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon green">📱</div>
+          <div class="info-label">WhatsApp</div>
+          <div class="info-value whatsapp">✅ (41) 98811-9285</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon green">📱</div>
+          <div class="info-label">WhatsApp 2</div>
+          <div class="info-value whatsapp">✅ (41) 98822-6032</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon blue">✉️</div>
+          <div class="info-label">E-mail #1</div>
+          <div class="info-value email">beatrizmercosafra@gmail.com</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon blue">✉️</div>
+          <div class="info-label">E-mail #2</div>
+          <div class="info-value email">alexandrecastroalves@yahoo.com.br</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon blue">💼</div>
+          <div class="info-label">Papel</div>
+          <div class="info-value"><span class="badge role">Administrador</span></div>
+        </div>
+
+        <div class="section-title">Participações Societárias</div>
+
+        <div class="empresa-item">
+          <div class="empresa-header">
+            <div class="empresa-nome">J Castro Holding LTDA</div>
+            <div class="empresa-capital">R$ 10,0 Bi</div>
+          </div>
+          <div class="empresa-details">
+            <div class="empresa-cnpj">54.219.362/0001-05</div>
+            <div class="empresa-cnae">Incorporação Imobiliária</div>
+            <div class="badge ativo">● Ativa</div>
+          </div>
+        </div>
+
+        <div class="empresa-item inapta">
+          <div class="empresa-header">
+            <div class="empresa-nome">Mercosafra Comercial Exportadora</div>
+            <div class="empresa-capital">R$ 743,6 Mi</div>
+          </div>
+          <div class="empresa-details">
+            <div class="empresa-cnpj">85.521.300/0001-79</div>
+            <div class="empresa-cnae">Com. Atacadista Café · desde 1992</div>
+            <div class="badge inapto">● Inapta</div>
+          </div>
+        </div>
+
+        <div class="empresa-item">
+          <div class="empresa-header">
+            <div class="empresa-nome">Mencey Comercial Imp. & Exp.</div>
+            <div class="empresa-capital">R$ 526,6 Mi</div>
+          </div>
+          <div class="empresa-details">
+            <div class="empresa-cnpj">02.754.132/0001-34</div>
+            <div class="empresa-cnae">Importação e Exportação</div>
+            <div class="badge ativo">● Ativa</div>
+          </div>
+        </div>
+
+        <div class="empresa-item">
+          <div class="empresa-header">
+            <div class="empresa-nome">Allcoaco Comercio e Representações</div>
+            <div class="empresa-capital">—</div>
+          </div>
+          <div class="empresa-details">
+            <div class="empresa-cnpj">05.748.464/0001-02</div>
+            <div class="empresa-cnae">Comércio e Representações</div>
+            <div class="badge ativo">● Ativa</div>
+          </div>
+        </div>
+
+        <div class="patrimonio-total">
+          <div class="label">Patrimônio Societário Total Estimado</div>
+          <div class="value">R$ 10,75 Bi</div>
+        </div>
+
+        <div class="acoes">
+          <button class="btn btn-whatsapp">💬 WhatsApp</button>
+          <button class="btn btn-primary">➕ Pipeline</button>
+          <button class="btn btn-secondary">📄 Exportar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EMPRESA COMPARTILHADA -->
+  <div class="empresas-section">
+    <div class="section-header">
+      <h3>🏢 Empresa em Comum — J Castro Holding LTDA</h3>
+      <span class="badge ativo">● Ativa</span>
+    </div>
+
+    <div class="empresa-full-card">
+      <div class="empresa-full-header">
+        <div>
+          <div class="empresa-full-nome">J Castro Holding LTDA</div>
+          <div style="font-size:12px; color:#888; margin-top:4px; font-family:monospace;">CNPJ: 54.219.362/0001-05</div>
+        </div>
+        <div>
+          <div class="empresa-full-capital">
+            R$ 10.007.927.484
+            <span>Capital Social Registrado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="empresa-meta">
+        <div class="meta-item">
+          <div class="meta-label">Fundação</div>
+          <div class="meta-value">06/03/2024 · 1 ano</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">CNAE Principal</div>
+          <div class="meta-value">4110-7/00 · Incorporação Imobiliária</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Setor</div>
+          <div class="meta-value">Construção Civil</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Endereço</div>
+          <div class="meta-value">R. Carlos Dietzsch, 965 · Portão · Curitiba, PR</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Situação</div>
+          <div class="meta-value"><span class="badge ativo">● Ativa</span></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Natureza Jurídica</div>
+          <div class="meta-value">Sociedade Empresária Ltda</div>
+        </div>
+      </div>
+
+      <div class="section-title">Quadro Societário</div>
+      <table class="socios-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Papel</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Elias Alexandre Castro Alves</strong></td>
+            <td style="font-family:monospace">018.003.***-**</td>
+            <td><span class="role-tag">Administrador</span></td>
+            <td><button class="btn btn-secondary" style="padding:4px 12px; font-size:12px;">Ver Perfil</button></td>
+          </tr>
+          <tr>
+            <td><strong>João Vitor Castro Alves</strong></td>
+            <td style="font-family:monospace">067.521.***-**</td>
+            <td><span class="role-tag">Sócio</span></td>
+            <td><button class="btn btn-secondary" style="padding:4px 12px; font-size:12px;">Ver Perfil</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="acoes" style="margin-top:20px">
+        <button class="btn btn-primary">🔍 Enriquecer dados societários</button>
+        <button class="btn btn-secondary">📊 Ver histórico</button>
+        <button class="btn btn-secondary">📄 Exportar empresa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTA SOMMA -->
+  <div style="background: linear-gradient(135deg, #1B3A6B, #2E5FA3); border-radius: 16px; padding: 24px 32px; display:flex; align-items:center; justify-content:space-between; margin-bottom:40px;">
+    <div>
+      <div style="color:#a8d4ff; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Análise Somma — Recomendação</div>
+      <div style="color:white; font-size:15px; font-weight:600; max-width:600px;">Grupo com capital societário superior a R$ 10 bilhões. Elias (49a) é o patriarca do grupo com 33 anos de histórico empresarial. João Vitor (28a) está em processo de entrada no negócio familiar. Perfil ideal para ICP1 — gestão patrimonial completa e planejamento sucessório.</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; flex-shrink:0; margin-left:24px;">
+      <button class="btn btn-success" style="background:white; color:#1B3A6B;">📩 Iniciar Cold Email</button>
+      <button class="btn" style="background:rgba(255,255,255,0.15); color:white; border:1px solid rgba(255,255,255,0.3);">➕ Adicionar ao Pipeline</button>
+    </div>
+  </div>
+
+</div>
+
+<button class="pipeline-btn">📋 Pipeline (0)</button>
+
+</body>
+</html>
